@@ -155,6 +155,13 @@ $('notifyBtn').onclick=async()=>{if(!('Notification'in window)){$('notifyStatus'
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({teachers,homework},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='studymate-backup.json';a.click();URL.revokeObjectURL(url)};
 $('clearBtn').onclick=()=>{if(confirm('Delete all StudyMate teachers and homework from this device?')){teachers=[];homework=[];resetHWForm();save()}};
 render();setDuration();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+  
 </script>
 </body>
 </html>
