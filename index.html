@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<title>StudyMate Premium</title>
+<style>
+:root{--bg:#f3f7ff;--card:rgba(255,255,255,.92);--ink:#172554;--muted:#71809e;--blue:#2563eb;--line:#e5edfb;--shadow:0 8px 28px #2563eb12}
+[data-theme="dark"]{--bg:#0d1528;--card:#172440;--ink:#eff6ff;--muted:#a6b5d0;--line:#293b5d;--shadow:0 8px 28px #0003}
+*{box-sizing:border-box}
+body{margin:0;padding-bottom:100px;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,sans-serif}
+header{padding:26px 20px;color:white;background:linear-gradient(130deg,#1d4ed8,#3b82f6,#60a5fa);border-radius:0 0 28px 28px}
+header h1{margin:0;font-size:27px}header p{margin:5px 0 0;opacity:.9;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;gap:6px;overflow-x:auto;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#ffffffdf;backdrop-filter:blur(20px);border-top:1px solid var(--line);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}[data-theme="dark"] nav{background:#172440ed}
+nav button{flex:1 0 auto;border:0;border-radius:12px;padding:11px;background:transparent;color:var(--ink);font-weight:700}
+nav button.active{background:linear-gradient(120deg,#2563eb,#60a5fa);color:white}
+section{display:none}section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);backdrop-filter:blur(14px);animation:fade .22s ease}
+@keyframes fade{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{font-size:29px;font-weight:850;color:var(--blue);margin-top:6px}
+.muted{color:var(--muted);font-size:13px}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+label{font-size:13px;color:var(--muted);font-weight:600}
+button{cursor:pointer;font:inherit}
+.primary{background:linear-gradient(120deg,#2563eb,#60a5fa);color:white;border:0;padding:11px 15px;border-radius:12px;font-weight:700}
+.small{border:0;border-radius:9px;padding:8px 10px;margin:3px;background:#eaf2ff;color:#2563eb;font-size:12px;font-weight:700}
+.danger{background:#fee2e2;color:#dc2626}.success{background:#dcfce7;color:#15803d}
+.item{padding:13px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.item strong{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;padding:4px 8px;margin:4px;background:var(--bg);border-radius:20px;font-size:11px;color:var(--muted)}
+.done{color:#16a36a;font-weight:700}.pending{color:#e34d5b;font-weight:700}.empty{color:var(--muted);padding:12px 0}
+.progress{height:9px;background:var(--line);border-radius:20px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#60a5fa);border-radius:20px}
+#clock{text-align:center;font-size:52px;font-weight:850;color:var(--blue);margin:20px;font-variant-numeric:tabular-nums}
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.daygrid span{padding:9px 2px;border-radius:9px;background:var(--bg);font-size:12px}.daygrid .has{outline:2px solid var(--blue)}.daygrid .finished{background:#d8f4e5;color:#12683e}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>📘 StudyMate</h1><p>Your Personal Learning Companion</p><p id="headerDate"></p></header>
+<nav>
+<button class="active" data-tab="home">🏠 Home</button>
+<button data-tab="homework">📝 Homework</button>
+<button data-tab="teachers">👨‍🏫 Teachers</button>
+<button data-tab="calendar">📅 Calendar</button>
+<button data-tab="timer">⏱️ Timer</button>
+<button data-tab="settings">⚙️ Settings</button>
+</nav>
+<main>
+<section id="home" class="active">
+<div class="grid">
+<div class="card"><div class="muted">Pending Homework</div><div class="stat" id="pendingCount">0</div></div>
+<div class="card"><div class="muted">Completed</div><div class="stat" id="doneCount">0</div></div>
+<div class="card"><div class="muted">My Teachers</div><div class="stat" id="teacherCount">0</div></div>
+<div class="card"><div class="muted">Overall Progress</div><div class="stat" id="progressText">0%</div></div>
+</div>
+<div class="card"><div class="row"><h2>📊 Study Progress</h2><span class="muted" id="progressLabel">0 of 0</span></div><div class="progress"><span id="progressBar" style="width:0%"></span></div></div>
+<div class="card"><h2>🚀 Coming Up</h2><div id="upcoming"></div></div>
+<div class="card"><h2>💡 Daily Motivation</h2><p class="muted" id="motivation">Small steps every day lead to big results.</p></div>
+</section>
+<section id="homework">
+<div class="card"><h2>📝 Add Homework</h2>
+<form id="hwForm">
+<label>Homework Title</label><input id="hwTitle" required maxlength="100" placeholder="Enter homework title">
+<label>Teacher</label><select id="hwTeacher"><option value="">No teacher selected</option></select>
+<label>Subject</label><input id="hwSubject" maxlength="50" placeholder="e.g. Mathematics">
+<label>Due Date</label><input id="hwDate" type="date" required>
+<label>Priority</label><select id="hwPriority"><option>Normal</option><option>High</option><option>Low</option></select>
+<button class="primary" id="hwSubmit">＋ Save Homework</button>
+<button type="button" class="small hidden" id="cancelEdit">Cancel Edit</button>
+</form></div>
+<div class="card"><h2>All Homework</h2><input id="hwSearch" placeholder="🔍 Search homework...">
+<select id="hwFilter"><option value="all">All</option><option value="pending">Pending</option><option value="done">Completed</option></select><div id="hwList"></div></div>
+</section>
+<section id="teachers">
+<div class="card"><h2>👨‍🏫 Add Teacher</h2><form id="teacherForm">
+<label>Teacher Name</label><input id="teacherName" required maxlength="60" placeholder="Enter teacher name">
+<label>Subject</label><input id="teacherSubject" maxlength="50" placeholder="Enter subject">
+<button class="primary">＋ Save Teacher</button></form></div>
+<div class="card"><h2>My Teachers</h2><div id="teacherList"></div></div>
+</section>
+<section id="calendar">
+<div class="card"><div class="row"><button class="small" id="prevMonth">←</button><h2 id="monthLabel"></h2><button class="small" id="nextMonth">→</button></div>
+<div class="daygrid" id="calendarGrid"></div><p class="muted">Blue outline = homework due. Green = all tasks completed.</p><div id="dayDetails"></div></div>
+<div class="card"><h2>⚠️ Overdue Backlog</h2><div id="backlog"></div></div>
+</section>
+<section id="timer">
+<div class="card"><h2 style="text-align:center">⏱️ Focus Timer</h2><p class="muted" style="text-align:center">Stay focused. One task at a time.</p>
+<div id="clock">25:00</div><p id="timerMode" class="muted" style="text-align:center">📖 Study Session</p>
+<div class="row"><button class="primary" id="timerStart">▶ Start</button><button class="small" id="timerPause">Ⅱ Pause</button><button class="small" id="timerReset">↻ Reset</button></div>
+<label>Study Minutes</label><input id="studyMinutes" type="number" min="1" max="180" value="25">
+<label>Break Minutes</label><input id="breakMinutes" type="number" min="1" max="60" value="5"></div>
+<div class="card"><h2>🎯 Focus Tip</h2><p class="muted">Concentrate on one subject at a time.</p></div>
+</section>
+<section id="settings">
+<div class="card"><h2>🎨 Appearance</h2><label>Choose Theme</label><select id="themeSelect"><option value="light">Blue + White Premium</option><option value="dark">Dark Mode</option></select></div>
+<div class="card"><h2>🔔 Notifications</h2><p class="muted">Browser notifications depend on browser support and permission.</p><button class="primary" id="notifyBtn">Enable Notifications</button><p id="notifyStatus" class="muted"></p></div>
+<div class="card"><h2>💾 Your Data</h2><p class="muted">Records are stored in this browser on this device. Export a backup regularly.</p><button class="small" id="exportBtn">⬇ Export Backup</button><button class="small danger" id="clearBtn">Delete All Data</button></div>
+<div class="card"><h2>ℹ️ About StudyMate</h2><p class="muted">StudyMate Premium v2.0</p><p class="muted">Learn smarter. Stay organized. Achieve more.</p></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let teachers=load('sm_teachers',[]),homework=load('sm_homework',[]),editingId=null;
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function save(){localStorage.setItem('sm_teachers',JSON.stringify(teachers));localStorage.setItem('sm_homework',JSON.stringify(homework));render()}
+function openTab(id){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===id));render()}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.tab)));
+$('headerDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const quotes=["Small steps every day lead to big results.","Your future is created by what you do today.","Stay focused. Keep learning. Keep growing.","Consistency is the secret of success.","Believe in your ability to learn."];
+$('motivation').textContent=quotes[new Date().getDay()%quotes.length];
+function teacherOptions(){const selected=$('hwTeacher').value;$('hwTeacher').innerHTML='<option value="">No teacher selected</option>'+teachers.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} — ${esc(t.subject||'')}</option>`).join('');if(teachers.some(t=>t.id===selected))$('hwTeacher').value=selected}
+$('teacherForm').addEventListener('submit',e=>{e.preventDefault();teachers.push({id:crypto.randomUUID(),name:$('teacherName').value.trim(),subject:$('teacherSubject').value.trim()});e.target.reset();save()});
+$('hwForm').addEventListener('submit',e=>{e.preventDefault();const data={title:$('hwTitle').value.trim(),teacherId:$('hwTeacher').value,subject:$('hwSubject').value.trim(),due:$('hwDate').value,priority:$('hwPriority').value};if(editingId){const h=homework.find(x=>x.id===editingId);if(h)Object.assign(h,data)}else{homework.push({id:crypto.randomUUID(),...data,done:false,created:today()})}resetHWForm();save()});
+function resetHWForm(){editingId=null;$('hwForm').reset();$('hwSubmit').textContent='＋ Save Homework';$('cancelEdit').classList.add('hidden')}
+$('cancelEdit').onclick=resetHWForm;
+window.editHW=id=>{const h=homework.find(x=>x.id===id);if(!h)return;editingId=id;$('hwTitle').value=h.title;$('hwTeacher').value=h.teacherId||'';$('hwSubject').value=h.subject||'';$('hwDate').value=h.due;$('hwPriority').value=h.priority||'Normal';$('hwSubmit').textContent='Save Changes';$('cancelEdit').classList.remove('hidden');openTab('homework');$('hwTitle').focus()};
+window.toggleHW=id=>{const h=homework.find(x=>x.id===id);if(h)h.done=!h.done;save()};
+window.deleteHW=id=>{if(confirm('Delete this homework?')){homework=homework.filter(x=>x.id!==id);save()}};
+window.deleteTeacher=id=>{if(homework.some(h=>h.teacherId===id)){alert('This teacher is assigned to homework. Reassign or delete that homework first.');return}if(confirm('Delete this teacher?')){teachers=teachers.filter(t=>t.id!==id);save()}};
+$('hwFilter').onchange=render;$('hwSearch').oninput=render;
+function render(){
+teacherOptions();
+$('teacherList').innerHTML=teachers.length?teachers.map(t=>`<div class="item row"><div><strong>👨‍🏫 ${esc(t.name)}</strong><span class="tag">${esc(t.subject||'No subject')}</span></div><button class="small danger" onclick="deleteTeacher('${t.id}')">Delete</button></div>`).join(''):'<p class="empty">No teachers added yet.</p>';
+const filter=$('hwFilter').value,search=$('hwSearch').value.toLowerCase();
+const shown=homework.filter(h=>(filter==='all'||(filter==='done'?h.done:!h.done))&&(h.title+' '+(h.subject||'')).toLowerCase().includes(search)).sort((a,b)=>a.due.localeCompare(b.due));
+$('hwList').innerHTML=shown.length?shown.map(h=>{const t=teachers.find(x=>x.id===h.teacherId);return `<div class="item"><div class="row"><strong>${esc(h.title)}</strong><span class="${h.done?'done':'pending'}">${h.done?'✓ Completed':'● Pending'}</span></div><span class="tag">${esc(h.subject||'No subject')}</span><span class="tag">👨‍🏫 ${esc(t?.name||'No teacher')}</span><span class="tag">📅 ${esc(h.due)}</span><span class="tag">⚡ ${esc(h.priority||'Normal')}</span><div style="margin-top:8px"><button class="small success" onclick="toggleHW('${h.id}')">${h.done?'Mark Pending':'✓ Complete'}</button><button class="small" onclick="editHW('${h.id}')">✏️ Edit</button><button class="small danger" onclick="deleteHW('${h.id}')">Delete</button></div></div>`}).join(''):'<p class="empty">No homework found.</p>';
+const pending=homework.filter(h=>!h.done),completed=homework.filter(h=>h.done),total=homework.length,percent=total?Math.round(completed.length/total*100):0;
+$('pendingCount').textContent=pending.length;$('doneCount').textContent=completed.length;$('teacherCount').textContent=teachers.length;$('progressText').textContent=percent+'%';$('progressLabel').textContent=completed.length+' of '+total+' completed';$('progressBar').style.width=percent+'%';
+$('upcoming').innerHTML=pending.length?[...pending].sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5).map(h=>`<div class="item"><strong>${esc(h.title)}</strong><span class="muted">📅 ${esc(h.due)} · ${esc(h.subject||'')}</span></div>`).join(''):'<p class="empty">🎉 All clear! Add homework when you receive it.</p>';
+const overdue=pending.filter(h=>h.due<today());$('backlog').innerHTML=overdue.length?overdue.map(h=>`<div class="item"><strong>${esc(h.title)}</strong><span class="muted">Overdue since ${esc(h.due)}</span></div>`).join(''):'<p class="empty">No overdue homework.</p>';
+drawCalendar();
+}
+let cal=new Date();
+function drawCalendar(){const y=cal.getFullYear(),m=cal.getMonth();$('monthLabel').textContent=cal.toLocaleDateString(undefined,{month:'long',year:'numeric'});const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let cells=['S','M','T','W','T','F','S'].map(x=>`<span>${x}</span>`);for(let i=0;i<first;i++)cells.push('<span></span>');for(let d=1;d<=days;d++){const date=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,items=homework.filter(h=>h.due===date),allDone=items.length&&items.every(h=>h.done);cells.push(`<span class="${items.length?'has':''} ${allDone?'finished':''}" data-date="${date}">${d}</span>`)}$('calendarGrid').innerHTML=cells.join('');$('calendarGrid').querySelectorAll('[data-date]').forEach(el=>el.onclick=()=>{const items=homework.filter(h=>h.due===el.dataset.date);$('dayDetails').innerHTML=`<h3 style="margin-top:15px">${el.dataset.date}</h3>`+(items.length?items.map(h=>`<p>${esc(h.title)} — ${h.done?'Completed':'Pending'}</p>`).join(''):'<p class="muted">No homework due this day.</p>')})}
+$('prevMonth').onclick=()=>{cal.setMonth(cal.getMonth()-1);drawCalendar()};
+$('nextMonth').onclick=()=>{cal.setMonth(cal.getMonth()+1);drawCalendar()};
+let interval=null,mode='study',remaining=1500;
+function showClock(){$('clock').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');$('timerMode').textContent=mode==='study'?'📖 Study Session':'☕ Break Session'}
+function setDuration(){const value=Number(mode==='study'?$('studyMinutes').value:$('breakMinutes').value);remaining=(value||25)*60;showClock()}
+$('timerStart').onclick=()=>{if(interval)return;interval=setInterval(()=>{remaining--;showClock();if(remaining<=0){clearInterval(interval);interval=null;if(mode==='study'){mode='break';alert('Study session finished! Time for a break.')}else{mode='study';alert('Break finished! Ready to study?')}setDuration()}},1000)};
+$('timerPause').onclick=()=>{clearInterval(interval);interval=null};
+$('timerReset').onclick=()=>{$('timerPause').click();mode='study';setDuration()};
+$('studyMinutes').onchange=()=>{if(!interval&&mode==='study')setDuration()};
+$('breakMinutes').onchange=()=>{if(!interval&&mode==='break')setDuration()};
+$('themeSelect').onchange=()=>{document.documentElement.dataset.theme=$('themeSelect').value;localStorage.setItem('sm_theme',$('themeSelect').value)};
+const savedTheme=localStorage.getItem('sm_theme')||'light';$('themeSelect').value=savedTheme;document.documentElement.dataset.theme=savedTheme;
+$('notifyBtn').onclick=async()=>{if(!('Notification'in window)){$('notifyStatus').textContent='Notifications are not supported.';return}const p=await Notification.requestPermission();$('notifyStatus').textContent=p==='granted'?'Notifications enabled. Browser support may vary.':'Notification permission was not granted.'};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({teachers,homework},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='studymate-backup.json';a.click();URL.revokeObjectURL(url)};
+$('clearBtn').onclick=()=>{if(confirm('Delete all StudyMate teachers and homework from this device?')){teachers=[];homework=[];resetHWForm();save()}};
+render();setDuration();
+</script>
+</body>
+</html>
